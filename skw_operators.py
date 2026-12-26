@@ -12,7 +12,9 @@ REFRESH_LIST_OPTION = [
     ('REFRESH', 'Refresh', '', 0),
     ('CHECK_ALL', 'Check All', '', 1),
     ('UNCHECK_ALL', 'Uncheck All', '', 2),
-    ('INVERT', 'Invert', '', 3)
+    ('INVERT', 'Invert', '', 3),
+    ('CHECK_MATCHING', 'Check Matching', '', 4),
+    ('UNCHECK_MATCHING', 'Uncheck Matching', '', 5)
 ]
 
 
@@ -220,7 +222,9 @@ class SKW_OT_refresh_shape_keys(bpy.types.Operator):
         'Shape key list operations: \n' 
         'Refresh - matches the list of transfer shape keys to the similar;\n'
         'Check All - ; \n'
-        'Uncheck All - ;'
+        'Uncheck All - ;\n'
+        'Check/Uncheck Matching - matches the text in the current list; '
+        'other checkboxes are unchanged'
     )
     bl_options = {'REGISTER', 'UNDO'}
 
@@ -243,6 +247,13 @@ class SKW_OT_refresh_shape_keys(bpy.types.Operator):
             mesh.skw_sk_list.refresh_shape_keys(mesh, default=False)
         elif self.action == 'INVERT':
             mesh.skw_sk_list.invert_shape_keys()
+        elif self.action in {'CHECK_MATCHING', 'UNCHECK_MATCHING'}:
+            count = mesh.skw_sk_list.check_matching_shape_keys(
+                self.action == 'CHECK_MATCHING'
+            )
+            if not count:
+                self.report({'INFO'}, 'No matching shape keys in the list')
+                return {'CANCELLED'}
         return {'FINISHED'}
 
 
