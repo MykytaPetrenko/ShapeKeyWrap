@@ -21,6 +21,11 @@ class SKW_ListItem(bpy.types.PropertyGroup):
 class SKW_ShapeKeyList(bpy.types.PropertyGroup):
     shape_keys_to_process: bpy.props.CollectionProperty(type=SKW_ListItem)
     shape_key_index: bpy.props.IntProperty()
+    name_filter: bpy.props.StringProperty(
+        name='Match Name',
+        description='Case-insensitive text to match in the existing shape key list',
+        default=''
+    )
 
     def refresh_shape_keys(self, mesh, default=None):
         old_values = dict()
@@ -42,6 +47,17 @@ class SKW_ShapeKeyList(bpy.types.PropertyGroup):
     def invert_shape_keys(self):
         for sk in self.shape_keys_to_process:
             sk.checked = not sk.checked
+
+    def check_matching_shape_keys(self, checked: bool) -> int:
+        keyword = self.name_filter.strip().casefold()
+        if not keyword:
+            return 0
+        count = 0
+        for item in self.shape_keys_to_process:
+            if keyword in item.name.casefold():
+                item.checked = checked
+                count += 1
+        return count
 
     def get_enabled_list(self) -> List[str]:
         return [item.name for item in self.shape_keys_to_process if item.checked]

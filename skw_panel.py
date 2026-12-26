@@ -228,6 +228,12 @@ class SKW_PT_object_mode(bpy.types.Panel):
             row = col.row(align=True)
             row.operator(SKW_OT_refresh_shape_keys.bl_idname, text='Check All').action = 'CHECK_ALL'
             row.operator(SKW_OT_refresh_shape_keys.bl_idname, text='Uncheck All').action = 'UNCHECK_ALL'
+
+            col.prop(skw_sk_list, 'name_filter')
+            row = col.row(align=True)
+            row.enabled = bool(skw_sk_list.name_filter.strip())
+            row.operator(SKW_OT_refresh_shape_keys.bl_idname, text='Check Matching').action = 'CHECK_MATCHING'
+            row.operator(SKW_OT_refresh_shape_keys.bl_idname, text='Uncheck Matching').action = 'UNCHECK_MATCHING'
             
 
 
